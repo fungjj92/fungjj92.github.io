@@ -1,7 +1,4 @@
-posts/*.md
-_site
-_bin
-deno.lock
-
-# OSX
+dist/
+.astro/
+node_modules/
 .DS_Store

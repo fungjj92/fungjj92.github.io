@@ -1,0 +1,42 @@
+/* Base design system */
+@import "./base/ui-normalize.css";
+@import "./base/variables.css";
+@import "./base/reset.css";
+@import "./base/badge.css";
+@import "./base/body.css";
+@import "./base/blockquote.css";
+@import "./base/toc.css";
+@import "./base/pagination.css";
+@import "./base/footnotes.css";
+
+/* Site styles */
+@import "./home.css";
+@import "./navbar.css";
+@import "./page.css";
+@import "./post-list.css";
+@import "./post.css";
+@import "./variables.css";
+
+/* Page layout */
+main {
+  padding: var(--row-gap-medium) 0;
+  max-width: min(100% - 15vw, 45em);
+  margin: 0 auto;
+
+  & > :first-child {
+    margin-top: 0;
+  }
+}
+
+.search {
+  margin-top: var(--row-gap-xsmall);
+}
+
+.footer {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+blockquote {
+  background-color: inherit;
+}

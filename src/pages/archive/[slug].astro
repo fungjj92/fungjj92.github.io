@@ -1,0 +1,50 @@
+---
+// Serves both /archive/2/ (older posts) and /archive/<tag>/
+import type { GetStaticPaths } from "astro";
+import ArchiveList from "../../components/ArchiveList.astro";
+import PostList from "../../components/PostList.astro";
+import Base from "../../layouts/Base.astro";
+import { archivePages } from "../../lib/archive";
+import { getPosts, oldestFirst } from "../../lib/posts";
+import { slugify } from "../../lib/slug";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  const { pages, allTags } = await archivePages();
+
+  return [
+    ...pages.slice(1).map((pagePosts, i) => ({
+      params: { slug: String(i + 2) },
+      props: { posts: pagePosts, tag: undefined, page: i + 2, totalPages: pages.length, allTags },
+    })),
+    ...allTags.map((tag) => ({
+      params: { slug: slugify(tag) },
+      props: {
+        posts: oldestFirst(posts.filter((post) => post.data.tags.includes(tag))),
+        tag,
+        page: 1,
+        totalPages: 1,
+        allTags,
+      },
+    })),
+  ];
+}) satisfies GetStaticPaths;
+
+const { posts, tag, page, totalPages, allTags } = Astro.props;
+---
+
+<Base title={tag ? `Tagged “${tag}”` : "Archive"}>
+  {
+    tag ? (
+      <>
+        <header class="page-header">
+          <p><a href="/archive/">← Back</a></p>
+          <h1 class="page-title">Tagged “{tag}”</h1>
+        </header>
+        <PostList posts={posts} />
+      </>
+    ) : (
+      <ArchiveList posts={posts} allTags={allTags} page={page} totalPages={totalPages} />
+    )
+  }
+</Base>

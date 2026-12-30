@@ -1,0 +1,67 @@
+---
+import type { Post } from "../lib/posts";
+import { slugify } from "../lib/slug";
+import PostList from "./PostList.astro";
+import Search from "./Search.astro";
+
+interface Props {
+  posts: Post[];
+  allTags: string[];
+  page: number;
+  totalPages: number;
+}
+
+const { posts, allTags, page, totalPages } = Astro.props;
+const pageUrl = (n: number) => (n === 1 ? "/archive/" : `/archive/${n}/`);
+---
+
+<header class="page-header">
+  <h1 class="page-title">Archive</h1>
+
+  <p>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="3" cy="13" r="2" fill="currentColor"></circle>
+      <path d="M14 13C14 6.925 9.075 2 3 2M9 13a6 6 0 0 0-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    RSS: <a href="/feed.xml">XML</a>, <a href="/feed.json">JSON</a>
+  </p>
+
+  {page === 1 && <Search />}
+</header>
+
+{
+  page === 1 && (
+    <nav class="page-navigation">
+      <h2>Tags:</h2>
+      <ul class="page-navigation-tags">
+        {allTags.map((tag) => (
+          <li>
+            <a href={`/archive/${slugify(tag)}/`} class="badge">{tag}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<PostList posts={posts} />
+
+{
+  totalPages > 1 && (
+    <nav class="page-pagination pagination">
+      <ul>
+        {page > 1 && (
+          <li class="pagination-prev">
+            <a href={pageUrl(page - 1)} rel="prev">← Previous</a>
+          </li>
+        )}
+        <li class="pagination-page">Page {page}</li>
+        {page < totalPages && (
+          <li class="pagination-next">
+            <a href={pageUrl(page + 1)} rel="next">Next →</a>
+          </li>
+        )}
+      </ul>
+    </nav>
+  )
+}

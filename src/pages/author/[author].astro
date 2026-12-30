@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from "astro";
+import PostList from "../../components/PostList.astro";
+import Base from "../../layouts/Base.astro";
+import { getPosts, oldestFirst } from "../../lib/posts";
+import { slugify } from "../../lib/slug";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+
+  return [...new Set(posts.map((post) => post.data.author))].map((author) => ({
+    params: { author: slugify(author) },
+    props: { author, posts: oldestFirst(posts.filter((post) => post.data.author === author)) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { author, posts } = Astro.props;
+const title = `Posts by ${author}`;
+---
+
+<Base title={title}>
+  <header class="page-header">
+    <p><a href="/archive/">← Back</a></p>
+    <h1 class="page-title">{title}</h1>
+  </header>
+  <PostList posts={posts} />
+</Base>

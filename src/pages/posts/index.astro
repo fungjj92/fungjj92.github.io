@@ -1,0 +1,43 @@
+---
+import PostDetails from "../../components/PostDetails.astro";
+import Search from "../../components/Search.astro";
+import Base from "../../layouts/Base.astro";
+import { excerpt, getPosts, postUrl } from "../../lib/posts";
+
+const posts = (await getPosts()).slice(0, 4);
+---
+
+<Base title="Posts" bodyClass="body-home">
+  <header class="page-header">
+    <h1 class="page-title">The blog</h1>
+    <Search />
+  </header>
+
+  <section class="postList">
+    {
+      posts.map((post) => {
+        const { html, truncated } = excerpt(post);
+        return (
+          <article class="post">
+            <header class="post-header">
+              <h2 class="post-title">
+                <a href={postUrl(post)}>{post.data.title}</a>
+              </h2>
+              <PostDetails post={post} />
+            </header>
+            <div class="post-excerpt body" set:html={html} />
+            {truncated && (
+              <a href={postUrl(post)} class="post-link">
+                Continue reading →
+              </a>
+            )}
+          </article>
+        );
+      })
+    }
+  </section>
+
+  <hr />
+
+  <p>More posts can be found in <a href="/archive/">the archive</a>.</p>
+</Base>

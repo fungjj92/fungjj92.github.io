@@ -1,0 +1,49 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+
+interface Item extends MarkdownHeading {
+  children: Item[];
+}
+
+// Nest each heading under the closest less-deep heading before it
+const tree: Item[] = [];
+const stack: Item[] = [];
+for (const heading of headings.filter((h) => h.depth > 1)) {
+  const item: Item = { ...heading, children: [] };
+  while (stack.length && stack[stack.length - 1]!.depth >= item.depth) stack.pop();
+  (stack[stack.length - 1]?.children ?? tree).push(item);
+  stack.push(item);
+}
+
+const show = tree.length > 1 || (tree[0]?.children.length ?? 0) > 0;
+---
+
+{
+  show && (
+    <nav class="toc">
+      <h2>Table of contents</h2>
+      <ol>
+        {tree.map((item) => (
+          <li>
+            <a href={`#${item.slug}`}>{item.text}</a>
+            {item.children.length > 0 && (
+              <ul>
+                {item.children.map((child) => (
+                  <li>
+                    <a href={`#${child.slug}`}>{child.text}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

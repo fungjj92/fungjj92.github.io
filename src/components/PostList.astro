@@ -1,0 +1,23 @@
+---
+import { postUrl, type Post } from "../lib/posts";
+import PostDetails from "./PostDetails.astro";
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="postList">
+  {
+    posts.map((post) => (
+      <li class="post">
+        <h2 class="post-title">
+          <a href={postUrl(post)}>{post.data.title}</a>
+        </h2>
+        <PostDetails post={post} />
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,14 @@
+---
+// The search index is created after the build, so search works in
+// `npm run build && npm run preview`, not in `npm run dev`.
+import "@pagefind/component-ui/css";
+---
+
+<div class="search">
+  <pagefind-config bundle-path="/pagefind/"></pagefind-config>
+  <pagefind-searchbox></pagefind-searchbox>
+</div>
+
+<script>
+  import "@pagefind/component-ui";
+</script>

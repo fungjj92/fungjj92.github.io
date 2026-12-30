@@ -1,0 +1,25 @@
+---
+import { formatDate, readingMinutes, type Post } from "../lib/posts";
+import { slugify } from "../lib/slug";
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { date, tags } = post.data;
+---
+
+<div class="post-details">
+  <p><time datetime={date.toISOString()}>{formatDate(date)}</time></p>
+  <p>{readingMinutes(post)} min read</p>
+  <div class="post-tags">
+    {
+      tags.map((tag) => (
+        <a data-pagefind-filter="filter" class="badge" href={`/archive/${slugify(tag)}/`}>
+          {tag}
+        </a>
+      ))
+    }
+  </div>
+</div>

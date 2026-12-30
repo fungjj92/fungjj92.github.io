@@ -1,0 +1,11 @@
+---
+import ArchiveList from "../../components/ArchiveList.astro";
+import Base from "../../layouts/Base.astro";
+import { archivePages } from "../../lib/archive";
+
+const { pages, allTags } = await archivePages();
+---
+
+<Base title="Archive">
+  <ArchiveList posts={pages[0] ?? []} allTags={allTags} page={1} totalPages={pages.length} />
+</Base>
